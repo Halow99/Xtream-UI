@@ -22,12 +22,15 @@ jobs:
           SIZE=$(stat -c %s dbip.mmdb)
           if [ "$SIZE" -lt 1000000 ]; then echo "For liten fil"; exit 1; fi
           mv dbip.mmdb GeoLite2.mmdb
+          VER=$(date -u +%Y%m)01
+          EPOCH=$(date -u -d "${MONTH}-01" +%s)
+          printf '{"date": %s, "version": "%s"}\n' "$EPOCH" "$VER" > status.json
           echo "MONTH=${MONTH}" >> "$GITHUB_ENV"
-      - name: Spara om filen andrats
+      - name: Spara om nagot andrats
         run: |
-          if git diff --quiet -- GeoLite2.mmdb; then echo "Ingen andring"; exit 0; fi
+          if git diff --quiet; then echo "Ingen andring"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898341+github-actions[bot]@users.noreply.github.com"
-          git add GeoLite2.mmdb
+          git add GeoLite2.mmdb status.json
           git commit -m "GeoLite: DB-IP ${MONTH}"
           git push
